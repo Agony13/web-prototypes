@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ledgerline — Multi-Currency VAT & Invoice Reconciliation</title>
+  <meta name="description" content="Automated bank-to-invoice matching and EU/UK VAT reconciliation for independent studios and cross-border agencies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F8;
+      --paper: #FFFFFF;
+      --paper-alt: #F1F3F5;
+      --ink: #111827;
+      --ink-2: #4B5563;
+      --ink-3: #6B7280;
+      --line: #E2E6EB;
+      --line-strong: #CBD2DA;
+      --green: #0F6B4D;
+      --green-soft: #E8F5F0;
+      --amber: #A16207;
+      --amber-soft: #FEF3C7;
+      --slate-btn: #111827;
+      --radius: 6px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+
+    .wrap {
+      width: min(1160px, 100% - 32px);
+      margin-inline: auto;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 247, 248, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--ink-2);
+      font-size: 14px;
+    }
+    .nav a:hover { color: var(--ink); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--slate-btn);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1F2937; }
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover { background: var(--paper-alt); }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover { background: #0C583F; }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 36px;
+    }
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hero-side p {
+      margin: 0 0 18px;
+      color: var(--ink-2);
+      font-size: 15.5px;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .hero-note {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 10px;
+    }
+
+    /* Interactive Workbench Card */
+    .workbench {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 30px rgba(17, 24, 39, 0.04);
+    }
+    .wb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--line);
+    }
+    .wb-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .wb-env {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .wb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--ink);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+    .kpi {
+      padding: 16px 18px;
+      border-right: 1px solid var(--line);
+    }
+    .kpi:last-child { border-right: 0; }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.amber { color: var(--amber); }
+
+    /* Workbench Main Split */
+    .wb-body {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      min-height: 360px;
+    }
+    .ledger-pane {
+      border-right: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .ledger th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #FAFBFB;
+      white-space: nowrap;
+    }
+    .ledger td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .ledger tbody tr {
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .ledger tbody tr:hover { background: #F8FAFC; }
+    .ledger tbody tr.selected { background: #EFF6F3; }
+    .ledger td.num, .ledger th.num { text-align: right; }
+
+    .inv-client { font-weight: 500; color: var(--ink); }
+    .inv-meta { font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .badge-rc { background: #EEF2F6; color: #334155; }
+
+    /* Inspector Pane */
+    .inspector {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #FCFDFD;
+    }
+    .insp-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .insp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 6px 0 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .insp-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .diff-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .diff-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .diff-row.total {
+      border-top: 1px dashed var(--line-strong);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 600;
+    }
+    .note-box {
+      font-size: 13px;
+      color: var(--ink-2);
+      background: var(--paper-alt);
+      border-left: 3px solid var(--ink);
+      padding: 10px 12px;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 14px;
+    }
+    .note-box.warn {
+      border-left-color: var(--amber);
+      background: #FFFBEB;
+      color: #78350F;
+    }
+    .note-box.ok {
+      border-left-color: var(--green);
+      background: var(--green-soft);
+      color: #064E3B;
+    }
+    .insp-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+      border-top: 1px solid var(--line);
+    }
+    .sec-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 28px;
+      align-items: end;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+    .sec-head p {
+      margin: 0;
+      color: var(--ink-2);
+    }
+
+    /* Proof bar */
+    .stack-bar {
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .stack-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-family: var(--mono);
+      color: var(--ink-2);
+      font-size: 12.5px;
+    }
+
+    /* VAT Rule Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 22px;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .field select, .field input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .field select:focus, .field input:focus {
+      outline: 2px solid var(--green);
+      outline-offset: 1px;
+    }
+
+    .rule-out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .rule-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .calc-lines {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .calc-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .calc-line.grand {
+      border-top: 1px solid var(--line-strong);
+      padding-top: 10px;
+      margin-top: 4px;
+      font-weight: 600;
+      font-size: 15.5px;
+    }
+    .legal-snippet {
+      background: #F8F9FA;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 11px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Editorial Workflow List (non-card-grid) */
+    .workflow-list {
+      border-top: 1px solid var(--line-strong);
+    }
+    .wf-row {
+      display: grid;
+      grid-template-columns: 72px 1.1fr 1.6fr;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .wf-num {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .wf-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .wf-desc {
+      color: var(--ink-2);
+      margin: 0;
+    }
+
+    /* Pricing Calculator */
+    .pricing-wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .slider-row {
+      margin: 18px 0 22px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .slider-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .tier-summary {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tier-price {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      margin: 8px 0 4px;
+    }
+    .tier-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 22px;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #D1D5DB;
+    }
+    .tier-list li::before {
+      content: "— ";
+      color: #6EE7B7;
+      font-family: var(--mono);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line-strong);
+      padding: 32px 0 48px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Dialog */
+    dialog {
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 0;
+      width: min(460px, calc(100% - 24px));
+      box-shadow: 0 20px 50px rgba(17, 24, 39, 0.22);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    dialog::backdrop {
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dlg-head h3 { margin: 0; font-size: 16px; }
+    .dlg-close {
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--ink-3);
+    }
+    .dlg-body { padding: 20px; }
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stack-pill {
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      padding: 6px 11px;
+      border-radius: 5px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .stack-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    @media (max-width: 920px) {
+      .hero-head, .wb-body, .sec-head, .sandbox-grid, .pricing-wrap, .field-grid {
+        grid-template-columns: 1fr;
+      }
+      .ledger-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi:nth-child(2) { border-right: 0; }
+      .kpi:nth-child(1), .kpi:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .wf-row { grid-template-columns: 1fr; gap: 6px; }
+      .nav { display: none; }
+      body { overflow-x: clip; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">LL</span>
+        <span>Ledgerline</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#workbench">Live ledger</a>
+        <a href="#vat-sandbox">VAT rules</a>
+        <a href="#workflow">How it works</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-sm" id="btnResetDemo" type="button">Reset sample</button>
+        <button class="btn btn-primary btn-sm" id="btnOpenWalkthrough" type="button">Book 15-min walkthrough</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-head">
+          <div>
+            <div class="eyebrow">Amsterdam · London · EU &amp; UK Bookkeeping Ops</div>
+            <h1>Bank-to-invoice reconciliation without the month-end spreadsheet chase.</h1>
+          </div>
+          <div class="hero-side">
+            <p>Built for 3–40 person studios billing across EUR, GBP, and CHF. Ledgerline matches SEPA and Faster Payments against PDFs, flags FX fee gaps, and prepares clean VAT returns for Xero or Exact Online.</p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary" id="btnHeroWalkthrough" type="button">Book a walkthrough</button>
+              <a class="btn btn-secondary" href="#vat-sandbox">Test EU/UK VAT rules</a>
+            </div>
+            <div class="hero-note">Read-only Open Banking sync (PSD2). No card required to test with your last 30 invoices.</div>
+          </div>
+        </div>
+
+        <!-- Interactive Reconciliation Workbench -->
+        <div class="workbench" id="workbench" aria-label="Interactive invoice reconciliation preview">
+          <div class="wb-bar">
+            <div class="wb-title">
+              <span>Q4 Reconciliation Queue — Studio Koster BV</span>
+              <span class="wb-env">NL8624.19.882.B01</span>
+            </div>
+            <div class="wb-controls">
+              <div class="seg" role="group" aria-label="Filter invoices" id="filterGroup">
+                <button type="button" class="active" data-filter="all">All (6)</button>
+                <button type="button" data-filter="review">Needs review</button>
+                <button type="button" data-filter="matched">Matched</button>
+                <button type="button" data-filter="rc">Reverse charge</button>
+              </div>
+              <div class="seg" role="group" aria-label="Display currency" id="currencyGroup">
+                <button type="button" class="active" data-cur="EUR">EUR €</button>
+                <button type="button" data-cur="GBP">GBP £</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi">
+              <div class="kpi-label">Reconciled volume</div>
+              <div class="kpi-val green" id="kpiReconciled">€0.00</div>
+              <div class="kpi-sub" id="kpiMatchedCount">0 of 6 entries cleared</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Open review items</div>
+              <div class="kpi-val amber" id="kpiOpenCount">0</div>
+              <div class="kpi-sub">Click a row to inspect &amp; resolve</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Net VAT payable</div>
+              <div class="kpi-val" id="kpiVat">€0.00</div>
+              <div class="kpi-sub">EU B2B reverse charge excluded</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Bank FX variance</div>
+              <div class="kpi-val" id="kpiFx">€0.00</div>
+              <div class="kpi-sub">Auto-posted to 4920 Bank Charges</div>
+            </div>
+          </div>
+
+          <div class="wb-body">
+            <div class="ledger-pane">
+              <table class="ledger">
+                <thead>
+                  <tr>
+                    <th>Invoice / Counterparty</th>
+                    <th>Tax rule</th>
+                    <th>Status</th>
+                    <th class="num">Invoice</th>
+                    <th class="num">Bank feed</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerRows"></tbody>
+              </table>
+            </div>
+
+            <aside class="inspector" id="inspectorPane" aria-live="polite"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="stack-bar">
+        <span>Native two-way sync with European accounting &amp; banking stacks:</span>
+        <div class="stack-items">
+          <span>Xero</span>
+          <span>Exact Online</span>
+          <span>DATEV CSV</span>
+          <span>Wise Business</span>
+          <span>ABN AMRO</span>
+          <span>Revolut Pro</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive VAT Rule Sandbox -->
+    <section class="block" id="vat-sandbox">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Check cross-border VAT treatment before an invoice goes out.</h2>
+          <p>Change supplier country, client jurisdiction, and VAT registration status below. Ledgerline applies the exact EU Directive / HMRC rule and generates the required legal line for your PDF footer.</p>
+        </div>
+
+        <div class="sandbox-grid">
+          <div class="card">
+            <div class="field-grid">
+              <div class="field">
+                <label for="supCountry">Your entity (supplier)</label>
+                <select id="supCountry">
+                  <option value="NL">Netherlands (BTW 21%)</option>
+                  <option value="UK">United Kingdom (VAT 20%)</option>
+                  <option value="DE">Germany (MwSt 19%)</option>
+                  <option value="FR">France (TVA 20%)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cliCountry">Client location</label>
+                <select id="cliCountry">
+                  <option value="DE">Germany (EU)</option>
+                  <option value="NL">Netherlands (EU)</option>
+                  <option value="UK">United Kingdom (Non-EU)</option>
+                  <option value="FR">France (EU)</option>
+                  <option value="US">United States (Outside EU/UK)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="cliType">Client tax status</label>
+                <select id="cliType">
+                  <option value="b2b">VAT-registered business (B2B)</option>
+                  <option value="b2c">Non-VAT entity / Consumer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="netAmount">Invoice net amount (EUR)</label>
+                <input id="netAmount" type="number" min="100" step="50" value="4800" />
+              </div>
+            </div>
+
+            <div class="hero-note" style="margin-top: 4px;">
+              Applies general B2B place-of-supply rules for digital, design, engineering, and advisory services.
+            </div>
+          </div>
+
+          <div class="card" aria-live="polite">
+            <div class="rule-out-head">
+              <strong id="vatRuleTitle">EU B2B Reverse Charge</strong>
+              <span class="rule-code" id="vatRuleBadge">0% · Art. 196</span>
+            </div>
+            <div class="calc-lines">
+              <div class="calc-line">
+                <span>Net service fee</span>
+                <span class="mono" id="vatOutNet">€4,800.00</span>
+              </div>
+              <div class="calc-line">
+                <span id="vatOutRateLabel">VAT (0%)</span>
+                <span class="mono" id="vatOutTax">€0.00</span>
+              </div>
+              <div class="calc-line grand">
+                <span>Invoice total due</span>
+                <span class="mono" id="vatOutTotal">€4,800.00</span>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: var(--ink-3); margin-bottom: 6px;">Mandatory invoice footer line:</div>
+            <div class="legal-snippet" id="vatLegalText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Workflow -->
+    <section class="block" id="workflow">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>How finance leads actually close a month in 20 minutes.</h2>
+          <p>No proprietary accounting lock-in. Ledgerline sits between your bank feeds, inbox PDFs, and your existing general ledger.</p>
+        </div>
+
+        <div class="workflow-list">
+          <div class="wf-row">
+            <div class="wf-num">01 / INGEST</div>
+            <div class="wf-title">Pulls PDFs from Gmail, Drive, and Stripe</div>
+            <p class="wf-desc">Parses invoice numbers, IBANs, VAT IDs, and line-item tax rates automatically. Runs live VIES checks on EU counterparties so invalid VAT numbers are caught before filing.</p>
+          </div>
+          <div class="wf-row">
+            <div class="wf-num">02 / MATCH</div>
+            <div class="wf-title">Reconciles multi-currency bank wires &amp; FX fees</div>
+            <p class="wf-desc">Understands why a £4,200 invoice settled as €4,918.40 after Wise or SWIFT correspondent charges—splits the FX fee into your bank charges account instead of leaving an unmatched penny balance.</p>
+          </div>
+          <div class="wf-row">
+            <div class="wf-num">03 / EXPORT</div>
+            <div class="wf-title">Pushes audit-ready journals to your accountant</div>
+            <p class="wf-desc">Every reconciled entry carries the linked PDF attachment, VIES timestamp, and tax code directly into Xero, Exact Online, or DATEV CSV.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Calculator -->
+    <section class="block" id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Pricing tied to monthly document volume, not seat count.</h2>
+          <p>Invite your co-founder, ops manager, and external bookkeeper at no extra cost. Cancel or switch tiers between quarters.</p>
+        </div>
+
+        <div class="pricing-wrap">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+              <strong>Estimate your monthly tier</strong>
+              <div class="seg" role="group" aria-label="Billing interval" id="billingGroup">
+                <button type="button" class="active" data-bill="annual">Annual (−15%)</button>
+                <button type="button" data-bill="monthly">Monthly</button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <span style="color:var(--ink-2); font-size:14px;">Invoices &amp; receipts per month</span>
+                <span class="slider-val" id="volLabel">250 docs</span>
+              </div>
+              <input id="volSlider" type="range" min="50" max="1500" step="50" value="250" aria-label="Monthly document volume" />
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-3); font-family:var(--mono); margin-top:4px;">
+                <span>50</span><span>500</span><span>1,000</span><span>1,500+</span>
+              </div>
+            </div>
+
+            <div class="diff-box" style="margin-bottom:0;">
+              <div class="diff-row">
+                <span>Estimated manual bookkeeping saved</span>
+                <span class="mono" id="savedHours">6.5 hrs / mo</span>
+              </div>
+              <div class="diff-row">
+                <span>Included bank accounts &amp; entities</span>
+                <span class="mono" id="includedEntities">Up to 4 bank feeds · 1 entity</span>
+              </div>
+              <div class="diff-row">
+                <span>VIES VAT ID validation</span>
+                <span class="mono" style="color:var(--green);">Included</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tier-summary">
+            <div>
+              <div class="mono" style="font-size:12px; color:#9CA3AF; text-transform:uppercase; letter-spacing:0.06em;" id="tierName">Agency Tier</div>
+              <div class="tier-price" id="tierPrice">€76<span style="font-size:15px; color:#9CA3AF;"> / mo</span></div>
+              <div style="font-size:13px; color:#9CA3AF;" id="tierSub">Billed annually (€912/yr) · Unlimited users</div>
+              <ul class="tier-list" id="tierFeatures">
+                <li>Real-time PSD2 sync (SEPA, Wise, Revolut)</li>
+                <li>Automated FX &amp; intermediary fee split</li>
+                <li>Xero, Exact Online &amp; DATEV export</li>
+                <li>Audit-ready quarterly VAT &amp; ICP pack</li>
+              </ul>
+            </div>
+            <button class="btn btn-green" id="btnPricingWalkthrough" type="button" style="width:100%;">Start 14-day sandbox with your data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>
+        <strong style="color:var(--ink);">Ledgerline B.V.</strong> · Herengracht 420, 1017 BZ Amsterdam · KvK 89412034
+      </div>
+      <div class="mono">hello@ledgerline.eu · Status: 99.98% uptime</div>
+    </div>
+  </footer>
+
+  <!-- Native Dialog with light-dismiss -->
+  <dialog id="walkthroughDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h3 id="dlgTitle">Book a 15-minute walkthrough</h3>
+      <button class="dlg-close" id="btnCloseDlg" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="dlg-body">
+      <form id="walkthroughForm">
+        <div class="field">
+          <label>Current accounting ledger</label>
+          <div class="stack-pills" id="stackPills">
+            <button type="button" class="stack-pill active" data-stack="Xero">Xero</button>
+            <button type="button" class="stack-pill" data-stack="Exact Online">Exact Online</button>
+            <button type="button" class="stack-pill" data-stack="DATEV">DATEV</button>
+            <button type="button" class="stack-pill" data-stack="FreeAgent">FreeAgent</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="workEmail">Work email</label>
+          <input id="workEmail" type="email" required placeholder="finance@yourstudio.eu" />
+        </div>
+        <div class="field">
+          <label for="companyName">Company &amp; country</label>
+          <input id="companyName" type="text" required placeholder="e.g. Studio Koster BV (NL)" />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%; margin-top:6px;">Request calendar link</button>
+        <div id="dlgStatus" class="hero-note" style="margin-top:10px; color:var(--green); font-weight:500;"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    const EUR_TO_GBP = 0.855;
+
+    const INITIAL_ENTRIES = [
+      {
+        id: 'INV-2026-114',
+        client: 'Hafenwerk GmbH',
+        country: 'DE',
+        date: '11 Dec',
+        rule: 'EU Reverse Charge (0%)',
+        ruleType: 'rc',
+        status: 'matched',
+        netEur: 6400.00,
+        vatEur: 0.00,
+        bankEur: 6400.00,
+        fxDiffEur: 0.00,
+        note: 'SEPA instant transfer matched exact invoice total. VIES ID DE298441029 verified 11 Dec 09:14 CET.'
+      },
+      {
+        id: 'INV-2026-115',
+        client: 'Marrow Press Ltd',
+        country: 'UK',
+        date: '10 Dec',
+        rule: 'Export Outside EU (0%)',
+        ruleType: 'rc',
+        status: 'review',
+        netEur: 4950.00,
+        vatEur: 0.00,
+        bankEur: 4935.80,
+        fxDiffEur: 14.20,
+        note: 'Wise Business settlement is €14.20 below invoice due to GBP→EUR correspondent wire fee. Ready to post €14.20 to 4920 Bank Charges.'
+      },
+      {
+        id: 'INV-2026-116',
+        client: 'Veldman & Partners',
+        country: 'NL',
+        date: '09 Dec',
+        rule: 'NL BTW (21%)',
+        ruleType: 'std',
+        status: 'matched',
+        netEur: 3200.00,
+        vatEur: 672.00,
+        bankEur: 3872.00,
+        fxDiffEur: 0.00,
+        note: 'Matched against ABN AMRO business feed ref #88412. Ready for Q4 BTW return.'
+      },
+      {
+        id: 'INV-2026-117',
+        client: 'Boreal Timber ApS',
+        country: 'DK',
+        date: '08 Dec',
+        rule: 'EU Reverse Charge (0%)',
+        ruleType: 'rc',
+        status: 'review',
+        netEur: 2850.00,
+        vatEur: 0.00,
+        bankEur: 2850.00,
+        fxDiffEur: 0.00,
+        note: 'Payment amount matches, but counterparty VAT ID DK-39104421 was missing on the uploaded PDF. Confirm VIES lookup to clear.'
+      },
+      {
+        id: 'INV-2026-118',
+        client: 'Rietveld Print House',
+        country: 'NL',
+        date: '06 Dec',
+        rule: 'NL BTW (21%)',
+        ruleType: 'std',
+        status: 'matched',
+        netEur: 1450.00,
+        vatEur: 304.50,
+        bankEur: 1754.50,
+        fxDiffEur: 0.00,
+        note: 'Domestic supplier invoice reconciled with direct debit on 07 Dec.'
+      },
+      {
+        id: 'INV-2026-119',
+        client: 'Atelier Gruner AG',
+        country: 'CH',
+        date: '04 Dec',
+        rule: 'Export Outside EU (0%)',
+        ruleType: 'rc',
+        status: 'matched',
+        netEur: 5200.00,
+        vatEur: 0.00,
+        bankEur: 5188.50,
+        fxDiffEur: 11.50,
+        note: 'CHF wire auto-split: €5,188.50 settled + €11.50 FX spread booked to 4920 Bank Charges.'
+      }
+    ];
+
+    let entries = structuredClone(INITIAL_ENTRIES);
+    let activeFilter = 'all';
+    let activeCurrency = 'EUR';
+    let selectedId = 'INV-2026-115';
+
+    function fmt(eurVal) {
+      const rate = activeCurrency === 'GBP' ? EUR_TO_GBP : 1;
+      const sym = activeCurrency === 'GBP' ? '£' : '€';
+      const num = (eurVal * rate).toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${sym}${num}`;
+    }
+
+    function getFiltered() {
+      return entries.filter(e => {
+        if (activeFilter === 'review') return e.status === 'review';
+        if (activeFilter === 'matched') return e.status === 'matched';
+        if (activeFilter === 'rc') return e.ruleType === 'rc';
+        return true;
+      });
+    }
+
+    function renderLedger() {
+      const rowsEl = document.getElementById('ledgerRows');
+      const visible = getFiltered();
+      if (!visible.some(e => e.id === selectedId) && visible.length) {
+        selectedId = visible[0].id;
+      }
+
+      rowsEl.innerHTML = visible.map(e => {
+        const invTotal = e.netEur + e.vatEur;
+        const badge = e.status === 'matched'
+          ? '<span class="badge badge-ok">Matched</span>'
+          : '<span class="badge badge-warn">Needs review</span>';
+        return `
+          <tr data-id="${e.id}" class="${e.id === selectedId ? 'selected' : ''}">
+            <td>
+              <div class="inv-client">${e.client}</div>
+              <div class="inv-meta">${e.id} · ${e.country} · ${e.date}</div>
+            </td>
+            <td><span class="badge badge-rc">${e.rule}</span></td>
+            <td>${badge}</td>
+            <td class="num mono">${fmt(invTotal)}</td>
+            <td class="num mono">${fmt(e.bankEur)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      rowsEl.querySelectorAll('tr').forEach(tr => {
+        tr.addEventListener('click', () => {
+          selectedId = tr.dataset.id;
+          renderLedger();
+        });
+      });
+
+      // KPIs
+      const matched = entries.filter(e => e.status === 'matched');
+      const open = entries.filter(e => e.status === 'review');
+      const recSum = matched.reduce((s, e) => s + e.netEur + e.vatEur, 0);
+      const vatSum = entries.reduce((s, e) => s + e.vatEur, 0);
+      const fxSum = matched.reduce((s, e) => s + e.fxDiffEur, 0);
+
+      document.getElementById('kpiReconciled').textContent = fmt(recSum);
+      document.getElementById('kpiMatchedCount').textContent = `${matched.length} of ${entries.length} entries cleared`;
+      document.getElementById('kpiOpenCount').textContent = String(open.length);
+      document.getElementById('kpiVat').textContent = fmt(vatSum);
+      document.getElementById('kpiFx').textContent = fmt(fxSum);
+
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const pane = document.getElementById('inspectorPane');
+      const item = entries.find(e => e.id === selectedId) || entries[0];
+      const invTotal = item.netEur + item.vatEur;
+      const isReview = item.status === 'review';
+
+      pane.innerHTML = `
+        <div>
+          <div class="insp-kicker">Entry inspector · ${item.id}</div>
+          <div class="insp-head">
+            <div>
+              <h3>${item.client}</h3>
+              <div class="inv-meta">${item.rule} · ${item.country}</div>
+            </div>
+            ${isReview ? '<span class="badge badge-warn">Needs review</span>' : '<span class="badge badge-ok">Reconciled</span>'}
+          </div>
+
+          <div class="diff-box">
+            <div class="diff-row"><span>Invoice net</span><span class="mono">${fmt(item.netEur)}</span></div>
+            <div class="diff-row"><span>Tax (${item.vatEur > 0 ? '21%' : '0%'})</span><span class="mono">${fmt(item.vatEur)}</span></div>
+            <div class="diff-row"><span>Bank feed settled</span><span class="mono">${fmt(item.bankEur)}</span></div>
+            <div class="diff-row total">
+              <span>Variance / FX fee</span>
+              <span class="mono" style="color:${item.fxDiffEur > 0 ? 'var(--amber)' : 'var(--green)'}">${fmt(item.fxDiffEur)}</span>
+            </div>
+          </div>
+
+          <div class="note-box ${isReview ? 'warn' : 'ok'}">${item.note}</div>
+        </div>
+
+        <div class="insp-actions">
+          ${isReview
+            ? `<button class="btn btn-green btn-sm" id="btnApproveMatch" type="button">Approve match &amp; book variance</button>`
+            : `<button class="btn btn-secondary btn-sm" id="btnReopenMatch" type="button">Flag for re-check</button>`
+          }
+        </div>
+      `;
+
+      const approveBtn = document.getElementById('btnApproveMatch');
+      if (approveBtn) {
+        approveBtn.addEventListener('click', () => {
+          item.status = 'matched';
+          item.note = item.fxDiffEur > 0
+            ? `Approved by user: ${fmt(item.fxDiffEur)} posted to 4920 Bank Charges. Ready for ledger sync.`
+            : 'Approved by user: VIES VAT ID confirmed and linked to audit trail.';
+          renderLedger();
+        });
+      }
+      const reopenBtn = document.getElementById('btnReopenMatch');
+      if (reopenBtn) {
+        reopenBtn.addEventListener('click', () => {
+          item.status = 'review';
+          item.note = 'Re-opened manually for review before quarterly VAT export.';
+          renderLedger();
+        });
+      }
+    }
+
+    document.getElementById('filterGroup').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('#filterGroup button').forEach(b => b.classList.toggle('active', b === btn));
+      renderLedger();
+    });
+
+    document.getElementById('currencyGroup').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-cur]');
+      if (!btn) return;
+      activeCurrency = btn.dataset.cur;
+      document.querySelectorAll('#currencyGroup button').forEach(b => b.classList.toggle('active', b === btn));
+      renderLedger();
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      entries = structuredClone(INITIAL_ENTRIES);
+      activeFilter = 'all';
+      selectedId = 'INV-2026-115';
+      document.querySelectorAll('#filterGroup button').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      renderLedger();
+    });
+
+    // VAT Sandbox
+    const EU_SET = new Set(['NL', 'DE', 'FR']);
+    const RATES = { NL: 0.21, UK: 0.20, DE: 0.19, FR: 0.20 };
+    const RATE_NAMES = { NL: 'NL BTW', UK: 'UK VAT', DE: 'DE MwSt', FR: 'FR TVA' };
+
+    function updateVatSandbox() {
+      const sup = document.getElementById('supCountry').value;
+      const cli = document.getElementById('cliCountry').value;
+      const type = document.getElementById('cliType').value;
+      const net = Math.max(0, Number(document.getElementById('netAmount').value) || 0);
+
+      let rate = 0;
+      let title = '';
+      let badge = '';
+      let legal = '';
+
+      if (sup === cli) {
+        rate = RATES[sup];
+        title = `Domestic Supply (${RATE_NAMES[sup]})`;
+        badge = `${Math.round(rate * 100)}% · Domestic`;
+        legal = `Standard domestic ${RATE_NAMES[sup]} applied at ${Math.round(rate * 100)}%. Include your local VAT registration number on header.`;
+      } else if (EU_SET.has(sup) && EU_SET.has(cli) && type === 'b2b') {
+        rate = 0;
+        title = 'Intra-EU B2B Reverse Charge';
+        badge = '0% · Art. 196 Directive 2006/112/EC';
+        legal = 'VAT reverse-charged to recipient under Article 196 of EU Council Directive 2006/112/EC. Include client VIES-verified VAT ID and report on quarterly ICP return.';
+      } else if (EU_SET.has(sup) && EU_SET.has(cli) && type === 'b2c') {
+        rate = RATES[sup];
+        title = `Cross-Border EU B2C (${RATE_NAMES[sup]})`;
+        badge = `${Math.round(rate * 100)}% · Supplier Rate / OSS`;
+        legal = `Client is not VAT-registered. Charge ${Math.round(rate * 100)}% (${RATE_NAMES[sup]}) or apply destination-country rate via EU OSS if over €10,000 threshold.`;
+      } else {
+        rate = 0;
+        title = 'Export of Services (Outside Tax Area)';
+        badge = '0% · Outside Scope';
+        legal = 'Place of supply is outside the supplier VAT territory. Zero-rated / outside the scope of VAT; retain commercial evidence of client establishment.';
+      }
+
+      const tax = net * rate;
+      const total = net + tax;
+      const f = n => `€${n.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      document.getElementById('vatRuleTitle').textContent = title;
+      document.getElementById('vatRuleBadge').textContent = badge;
+      document.getElementById('vatOutNet').textContent = f(net);
+      document.getElementById('vatOutRateLabel').textContent = `VAT (${Math.round(rate * 100)}%)`;
+      document.getElementById('vatOutTax').textContent = f(tax);
+      document.getElementById('vatOutTotal').textContent = f(total);
+      document.getElementById('vatLegalText').textContent = legal;
+    }
+
+    ['supCountry', 'cliCountry', 'cliType', 'netAmount'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateVatSandbox);
+    });
+
+    // Pricing Calculator
+    let billing = 'annual';
+    function updatePricing() {
+      const vol = Number(document.getElementById('volSlider').value);
+      document.getElementById('volLabel').textContent = vol >= 1500 ? '1,500+ docs' : `${vol} docs`;
+
+      let tier = 'Studio Tier';
+      let base = 45;
+      let entities = 'Up to 2 bank feeds · 1 entity';
+      if (vol > 150 && vol <= 600) {
+        tier = 'Agency Tier';
+        base = 89;
+        entities = 'Up to 5 bank feeds · 2 entities';
+      } else if (vol > 600) {
+        tier = 'Practice Tier';
+        base = 189;
+        entities = 'Unlimited bank feeds · up to 6 entities';
+      }
+
+      const finalMo = billing === 'annual' ? Math.round(base * 0.85) : base;
+      const hrs = (vol * 0.026).toFixed(1);
+
+      document.getElementById('tierName').textContent = tier;
+      document.getElementById('tierPrice').innerHTML = `€${finalMo}<span style="font-size:15px; color:#9CA3AF;"> / mo</span>`;
+      document.getElementById('tierSub').textContent = billing === 'annual'
+        ? `Billed annually (€${finalMo * 12}/yr) · Unlimited users`
+        : 'Billed monthly · Cancel anytime · Unlimited users';
+      document.getElementById('savedHours').textContent = `${hrs} hrs / mo`;
+      document.getElementById('includedEntities').textContent = entities;
+    }
+
+    document.getElementById('volSlider').addEventListener('input', updatePricing);
+    document.getElementById('billingGroup').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-bill]');
+      if (!btn) return;
+      billing = btn.dataset.bill;
+      document.querySelectorAll('#billingGroup button').forEach(b => b.classList.toggle('active', b === btn));
+      updatePricing();
+    });
+
+    // Native Dialog
+    const dlg = document.getElementById('walkthroughDialog');
+    let selectedStack = 'Xero';
+    function openDlg() {
+      document.getElementById('dlgStatus').textContent = '';
+      dlg.showModal();
+    }
+    ['btnOpenWalkthrough', 'btnHeroWalkthrough', 'btnPricingWalkthrough'].forEach(id => {
+      document.getElementById(id).addEventListener('click', openDlg);
+    });
+    document.getElementById('btnCloseDlg').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => {
+      if (e.target === dlg) dlg.close();
+    });
+    document.getElementById('stackPills').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-stack]');
+      if (!btn) return;
+      selectedStack = btn.dataset.stack;
+      document.querySelectorAll('#stackPills button').forEach(b => b.classList.toggle('active', b === btn));
+    });
+    document.getElementById('walkthroughForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('workEmail').value.trim();
+      document.getElementById('dlgStatus').textContent = `Walkthrough link queued for ${email} (${selectedStack} sandbox ready).`;
+    });
+
+    renderLedger();
+    updateVatSandbox();
+    updatePricing();
+  </script>
+</body>
+</html>
