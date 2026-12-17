@@ -1,0 +1,42 @@
+name: Custom Landing Page / Prototype Request
+description: Request a custom single-file HTML landing page, studio website, or interactive prototype.
+title: "[Inquiry] "
+labels: ["inquiry"]
+body:
+  - type: dropdown
+    id: project-type
+    attributes:
+      label: Project Type
+      options:
+        - Single-Page Landing Page
+        - Studio / Merchant Website
+        - Interactive Tool / SaaS Prototype
+        - Redesign & Mobile Responsive Fix
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Reference Links
+      description: Describe what the page needs to do, target audience, and any visual references you like.
+      placeholder: |
+        - Brand / product name:
+        - Core sections or interactive widgets needed:
+        - Reference URLs (if any):
+    validations:
+      required: true
+  - type: input
+    id: timeline
+    attributes:
+      label: Target Timeline
+      placeholder: e.g. 48 hours / by Friday
+  - type: dropdown
+    id: settlement
+    attributes:
+      label: Preferred Settlement
+      options:
+        - USDC / USDT
+        - Alipay (支付宝)
+        - Undecided / Discuss first
+    validations:
+      required: true
