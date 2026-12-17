@@ -77,6 +77,7 @@ Available for custom landing pages, studio/merchant websites, and interactive HT
 ## Related Open-Source Tools
 
 - **[agent-handoff-kit](https://github.com/Agony13/agent-handoff-kit)** (`pip install agent-handoff-tools`) — Zero-dependency Python CLI & GitHub Action to scan, redact, diff, and 3-way merge AI agent memory/handoff files (`MEMORY.md`, `CLAUDE.md`, `AGENTS.md`).
+- **[contract-preflight](https://github.com/Agony13/contract-preflight)** — Zero-dependency Node.js CLI & GitHub Action for ~100ms static security preflight across Solidity, Solana (Anchor), and Soroban contracts (with optional $250 USDC manual pre-audit screening).
 
 ---
 
@@ -129,6 +130,7 @@ python -m http.server 8000
 ### 相关开源工具
 
 - **[agent-handoff-kit](https://github.com/Agony13/agent-handoff-kit)**（`pip install agent-handoff-tools`）：零依赖 Python CLI 与 GitHub Action，用于扫描 AI Agent 记忆/交接文件中的泄露密钥、脱敏、差异比对与三方合并。
+- **[contract-preflight](https://github.com/Agony13/contract-preflight)**：零依赖 Node.js 智能合约静态预检 CLI 与 GitHub Action（覆盖 Solidity / Anchor / Soroban，提供可选 `$250 USDC` 人工上线前预筛）。
 
 ## License
 
